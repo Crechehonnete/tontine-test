@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tontine – prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--sf:#fff;--tx:#15231e;--mu:#5d6b65;--ac:#1f7a5c;--ac2:#e3f1ec;--wa:#b8741a;--er:#b3402e;--bd:#d9dfda;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1714;--sf:#17221e;--tx:#e8efeb;--mu:#93a39b;--ac:#4fc29a;--ac2:#1d3a31;--wa:#e0a24a;--er:#ee8070;--bd:#2a3a34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1714;--sf:#17221e;--tx:#e8efeb;--mu:#93a39b;--ac:#4fc29a;--ac2:#1d3a31;--wa:#e0a24a;--er:#ee8070;--bd:#2a3a34;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+#app{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+h2{margin:0 0 10px;font-size:1.05rem;font-weight:600}
+.mu{color:var(--mu);font-size:.85rem;margin:2px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mu)}
+input,select,button{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;min-height:40px}
+button{cursor:pointer;background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.g{background:transparent;color:var(--ac)}
+button.x{background:transparent;color:var(--er);border-color:var(--bd)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:14px}
+nav button{background:transparent;color:var(--mu);border-color:transparent;white-space:nowrap}
+nav button.on{background:var(--ac2);color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.grid .card{margin:0;display:flex;flex-direction:column}
+.grid b,.big{font-size:1.5rem;font-weight:800}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:.8rem}
+.b.er{background:transparent;border:1px solid var(--er);color:var(--er)}
+.b.ok{background:transparent;border:1px solid var(--ac)}
+.pm{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.pm label{flex-direction:row;align-items:center;gap:6px;color:var(--tx)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:0 14px;border-radius:8px;font-size:.9rem}
+#toast:not(:empty){padding:8px 14px}
+@media print{header,nav,.np,button,#toast{display:none!important}body,.card{background:#fff!important;color:#000!important}.mu{color:#444!important}.card{break-inside:avoid;border-color:#999}}
+</style><style>
+:root{--bg:#eef2ee;--sf:#fff;--sf2:#f5f8f5;--tx:#11201a;--mu:#5a6b63;--ac:#0b6b4f;--ac2:#dcefe5;--on:#fff;--er:#c0392b;--bd:#dce5de;--sh:0 1px 2px rgba(17,32,26,.05),0 8px 24px rgba(17,32,26,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1411;--sf:#142019;--sf2:#1a2a22;--tx:#e9f1ec;--mu:#97a89f;--ac:#3fbf93;--ac2:#18382d;--on:#06150f;--er:#ef8a7b;--bd:#26372f;--sh:none}}
+:root[data-theme="dark"]{--bg:#0c1411;--sf:#142019;--sf2:#1a2a22;--tx:#e9f1ec;--mu:#97a89f;--ac:#3fbf93;--ac2:#18382d;--on:#06150f;--er:#ef8a7b;--bd:#26372f;--sh:none}
+body::before{content:'';display:block;height:5px;background:linear-gradient(90deg,#0b6b4f 33.3%,#c0392b 33.3% 66.6%,#f2b705 66.6%)}
+#app{max-width:1120px;padding:0 20px 48px;display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-areas:'h h' 'n m';gap:8px 28px}
+header{grid-area:h;margin:0;padding:20px 0 12px;align-items:center}
+h1{font-size:1.6rem;letter-spacing:-.03em}
+header label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+header select{border-radius:99px;background:var(--sf);box-shadow:var(--sh)}
+nav{grid-area:n;flex-direction:column;border:0;padding:0;margin:0;position:sticky;top:12px;align-self:start;overflow:visible;gap:2px}
+nav button{text-align:left;color:var(--tx);border-radius:10px;font-weight:500;padding:0 14px;min-height:42px}
+nav button:hover{background:var(--ac2)}
+nav button.on{background:var(--ac);color:var(--on)}
+main{grid-area:m;min-width:0;margin-top:2px}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);font-weight:700;margin:0 0 14px}
+.card{border:1px solid var(--bd);border-radius:16px;padding:20px;box-shadow:var(--sh)}
+.hero{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.hero .mu{color:inherit;opacity:.8}
+.grid{gap:14px}
+.grid b,.big{font-size:1.75rem;font-weight:800;letter-spacing:-.03em}
+.grid .card{gap:6px}
+input,select,button{border-radius:10px;min-height:44px}
+input,select{background:var(--sf2);padding:0 12px}
+input:focus,select:focus{border-color:var(--ac)}
+button{background:var(--ac);color:var(--on);border:0;padding:0 18px;font-weight:600}
+button.g{background:var(--ac2);color:var(--ac)}
+button.x{background:transparent;color:var(--er);border:1px solid var(--bd)}
+table{font-size:.93rem}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+td,th{padding:12px 10px}
+tr:hover td{background:var(--sf2)}
+.b{font-weight:600;font-size:.74rem;padding:3px 10px}
+.b.er{background:color-mix(in srgb,var(--er) 14%,transparent);border:0;color:var(--er)}
+.b.ok{border:0;background:var(--ac2);color:var(--ac)}
+.pm{padding:10px 0}
+@media (max-width:860px){#app{grid-template-columns:minmax(0,1fr);grid-template-areas:'h' 'n' 'm';padding:0 14px 40px}nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:6px}}
+@media print{#app{display:block}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:130px;padding:18px;border-radius:16px;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh)}
+.tile b{font-size:1.05rem}.tile span{font-weight:400;color:var(--mu);font-size:.85rem}
+.tile:disabled{opacity:.55;cursor:not-allowed}
+.tile:hover:not(:disabled){border-color:var(--ac)}
+.login{grid-column:1/-1;grid-row:1/-1;min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:min(420px,100%);background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.lbox details{margin-top:4px}.lbox details button{margin:4px 6px 0 0}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;min-height:90px;width:100%}
+a.btn{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--ac);color:var(--ac)}
+a.tile{text-decoration:none}
+</style></head><body><div id="app"></div>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=n=>Math.round(n).toLocaleString('fr-FR')+' FCFA';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const D=s=>s.split('-').reverse().join('/');
+const days=(a,b)=>Math.max(0,Math.round((new Date(b)-new Date(a))/864e5));
+const KD='tontine-db2';
+const PERMS={epargne:`Enregistrer l’épargne`,prets:`Gérer les prêts`,sanctions:`Saisir les sanctions`,membres:`Gérer les membres`,evenements:`Proposer des événements`,cotisations:`Créer ou supprimer les cotisations`,paiements:`Valider les paiements des cotisations`,presence:`Pointer la présence`,cr:`Rédiger les comptes rendus`,controle:`Contre-signer les grosses opérations`};
+let S={users:[]};
+const SB_URL=window.SB_URL||'',SB_KEY=window.SB_KEY||'';
+let DB={t:{},ses:null},AUTH=null,BOOT=true,saving=false,again=false;const VER={};
+const norm=t=>{const d=String(t||'').replace(/\D/g,'');return d.length===9?'237'+d:d};
+const loc=t=>{const d=String(t||'');return d.length===12&&d.startsWith('237')?d.slice(3):d};
+const keep=()=>{try{localStorage.setItem('tontine-auth',AUTH?JSON.stringify(AUTH):'')}catch(e){}};
+function setAuth(j){if(j&&j.access_token){AUTH={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user||(AUTH&&AUTH.user)};keep()}}
+async function call(path,method,body,extra){if(AUTH&&AUTH.expires_at&&Date.now()/1000>AUTH.expires_at-60&&!path.includes('/auth/v1/token')){try{setAuth(await call('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:AUTH.refresh_token}))}catch(e){AUTH=null;keep();throw e}}
+const h={apikey:SB_KEY,'Content-Type':'application/json',...(extra||{})};if(AUTH)h.Authorization='Bearer '+AUTH.access_token;let r;try{r=await fetch(SB_URL+path,{method:method||'GET',headers:h,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw{status:0,msg:'Connexion au serveur impossible.'}}
+let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw{status:r.status,code:j&&(j.error_code||j.code),msg:(j&&(j.msg||j.message||j.error_description||j.error))||'Erreur '+r.status};return j}
+const cpt=()=>{if(!AUTH||!AUTH.user)return null;const u=AUTH.user,m=u.user_metadata||{};return{uid:u.id,tel:norm(u.phone),nom:m.nom||'',email:m.email||'',metier:m.metier||''}};
+async function pushS(){if(!S||!S._id)return;if(saving){again=true;return}saving=true;try{do{again=false;const T=S,id=T._id,out={...T};delete out.me;delete out._id;const v=VER[id];const r=await call('/rest/v1/tontines_state?id=eq.'+id+'&version=eq.'+v,'PATCH',{data:out,nom:T.caisse,version:v+1,maj:new Date().toISOString()},{Prefer:'return=representation'});if(!r||!r.length){saving=false;again=false;await conflit();return}VER[id]=v+1}while(again)}catch(e){toast('Enregistrement impossible : '+(e.msg||'erreur'))}saving=false}
+const save=()=>{pushS()};
+const U=id=>S.users.find(x=>x.id==id);
+const me=()=>U(S.me);
+const pres=u=>u.poste==='Président';
+const has=p=>{const u=me();return u.role==='bureau'&&(pres(u)||(u.perms||[]).includes(p))};
+const nm=id=>esc(U(id)?U(id).nom:'?');
+const nper=p=>Math.max(1,Math.ceil(days(p.a,p.b)/(30*(p.pm||1))));
+const retard=p=>{const r=p.ok?(p.rd||p.b):today();return r>p.b?Math.ceil(days(p.b,r)/(30*(p.pm||1))):0};
+const interet=p=>p.m*p.t/100*(nper(p)+Math.pow(2,retard(p)+1)-2);
+const mopts=()=>S.users.filter(x=>!x.parti).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join('');
+const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const st=p=>p.ok?`<span class="b ok">Remboursé</span>`:(p.b<today()?`<span class="b er">En retard · ${p.t*Math.pow(2,retard(p))} % ce mois</span>`:`<span class="b">En cours</span>`);
+const stats=()=>{const t=S.dep.reduce((a,d)=>a+d.m,0),o=S.prets.filter(p=>!p.ok).reduce((a,p)=>a+p.m,0),e=S.ev.filter(v=>v.s==='approuve').reduce((a,v)=>a+v.b,0);
+return `<div class="grid"><div class="card"><span class="mu">Caisse épargne</span><b>${F(epDisp())}</b></div><div class="card"><span class="mu">Prêts en cours</span><b>${F(o)}</b></div><div class="card"><span class="mu">Événements approuvés</span><b>${F(e)}</b></div><div class="card hero"><span class="mu">Fond de caisse</span><b>${F(dispo())}</b></div></div>`};
+const sum=a=>a.reduce((x,d)=>x+d.m,0);
+const intRem=()=>S.prets.filter(p=>p.ok).reduce((a,p)=>a+interet(p),0);
+const sanP=()=>sum(S.sanc.filter(s=>s.p)),epDisp=()=>sum(S.dep)-S.prets.filter(p=>!p.ok).reduce((a,p)=>a+p.m,0)-S.ev.filter(v=>v.s==='approuve').reduce((a,v)=>a+(v.ep||0),0);
+const apBtn=(v,dp)=>{if(S.seuil&&v.b>S.seuil&&!v.cs)return `<span class='b er'>Contre-signature requise</span>${has('controle')?` <button class='g' onclick='cosign(${v.id})'>Contre-signer</button>`:''}`;if(v.b<=dp)return `<button onclick='decide(${v.id},1,0)'>Approuver</button>`;const m=v.b-Math.max(0,dp);return m<=epDisp()?`<span class='b er'>Manque ${F(m)} dans le fond de caisse</span> <button onclick='decide(${v.id},1,${m})'>Prélever ${F(m)} sur la caisse épargne et approuver</button>`:`<span class='b er'>Fonds insuffisants dans les deux caisses</span>`};
+const sanSec=()=>`<section class='card'><h2>Sanctions à encaisser</h2>${tbl(['Date','Membre','Motif','Montant','Statut'],S.sanc.slice().reverse().map(s=>[D(s.d),nm(s.u),esc(s.l),F(s.m),s.p?`<span class='b ok'>Perçue</span>`:`<button onclick='payer(${s.id})'>Marquer perçue</button>`]))}</section>`;
+const fb=()=>sum(S.fdep)+intRem()+sanP(),evSum=()=>S.ev.filter(v=>v.s==='approuve').reduce((a,v)=>a+v.b-(v.ep||0),0),dispo=()=>fb()-evSum(),actifs=()=>S.users.filter(x=>!x.parti);
+const fond=id=>{const n=actifs().length||1,g=S.gone||{e:0,i:0,s:0},e=(evSum()-g.e)/n,i=(intRem()-g.i)/n,s=(sanP()-g.s)/n,d=sum(S.fdep.filter(x=>x.u==id))-e+i+s;return{d,e,i,s,req:S.cible,rest:Math.max(0,S.cible-d)}};
+const fstat=f=>f.rest<=0?`<span class='b ok'>À jour</span>`:(S.fdl&&S.fdl<today()?`<span class='b er'>En retard</span>`:`<span class='b'>À compléter</span>`);
+const fondCard=id=>{const f=fond(id);return `<section class='card'><h2>Mon fond de caisse</h2><p>Objectif : <b>${F(f.req)}</b> · Fond actuel : <b>${F(f.d)}</b></p><p class='mu'>Événements : −${F(f.e)} · Intérêts des prêts : +${F(f.i)} · Sanctions : +${F(f.s)}</p><p class='big'>${f.rest>0?'Reste à déposer : '+F(f.rest):'Votre fond est à jour'}</p>${f.rest>0&&S.fdl?`<p class='mu'>À déposer avant le ${D(S.fdl)}</p>`:''}</section>`};
+let esel='all',eper=0;
+const etat=x=>{const id=x.id,f=fond(id),pr=S.prets.filter(p=>p.u==id),sa=S.sanc.filter(s=>s.u==id);return `<section class='card etat'><h2>${esc(x.nom)} — ${x.parti?'Retiré':x.role==='bureau'?esc(x.poste):'Membre'}</h2><p>Épargne : <b>${F(sum(S.dep.filter(d=>d.u==id)))}</b></p><p>Fond de caisse : ${F(f.d)} sur un objectif de ${F(f.req)}, reste ${F(f.rest)} ${fstat(f)}</p>${pr.length?tbl(['Prêt','Début','Échéance','Total','Statut'],pr.map(p=>[F(p.m),D(p.a),D(p.b),F(p.m+interet(p)),st(p)])):''}${sa.length?tbl(['Date','Sanction','Montant'],sa.map(s=>[D(s.d),esc(s.l),F(s.m)])):''}<p class='mu'>Édité le ${D(today())}</p></section>`};
+const bornes=()=>{const y=+S.debut.slice(0,4),r=S.debut.slice(4),o=[];for(let k=0;k<60&&(y+k)+r<=today();k++)o.push([(y+k)+r,(y+k+1)+r]);return o};
+const bureauForm=()=>`<section class='card'><h2>Changement de bureau</h2><div class='form'><label>Passer la présidence à<select id='np'>${actifs().filter(x=>!pres(x)).map(x=>`<option value='${x.id}'>${esc(x.nom)}</option>`).join('')}</select></label><button onclick='passerPres()'>Transmettre la présidence</button></div><div class='form'><button class='x' onclick='archiver()'>Clôturer le mandat du bureau</button></div><p class='mu'>La clôture archive le bureau actuel et remet ses membres en simples membres. Vous nommez ensuite le nouveau bureau dans la section ci-dessous.</p>${S.hist.length?tbl(['Fin de mandat','Bureau'],S.hist.map(h=>[D(h.d),h.b.map(x=>esc(x.nom)+' ('+esc(x.poste)+')').join(', ')])):''}</section>`;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tour=()=>{const d=prochaine();return d?iso(d):''};
+const cm=c=>c.oblig?actifs():actifs().filter(x=>c.m.includes(x.id));
+const paid=(c,u,t)=>S.pay.some(p=>p.c==c.id&&p.u==u&&p.t==t);
+const limite=()=>{const d=prochaine();return d?d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(S.reu.h?' à '+hh(S.reu.h):''):''};
+const cotCard=id=>{const t=tour(),L=S.cots.filter(c=>cm(c).some(x=>x.id==id));return `<section class='card'><h2>Mes cotisations</h2><p class='mu'>${t?'Date limite : '+limite():'Le jour de réunion n’est pas encore défini.'}</p><p class='mu'>Le paiement est confirmé par la trésorière ou le commissaire aux comptes.</p>${L.length?tbl(['Cotisation','Montant','Bénéficiaire','Statut'],L.map(c=>{const p=paid(c,id,t);return [esc(c.nom),F(c.montant),c.ben?nm(c.ben):'À définir',p?`<span class='b ok'>Payée</span>`:`<span class='b er'>À payer</span>`]})):`<p class='mu'>Aucune cotisation.</p>`}</section>`};
+const cotMng=()=>{const t=tour();return (!has('cotisations')?'':`<section class='card np'><h2>Créer une cotisation</h2><div class='form'><label>Nom<input id='kn'></label><label>Montant (FCFA)<input id='km' type='number' min='0' step='500'></label><label>Bénéficiaire du tour<select id='kb'>${mopts()}</select></label></div><div class='pm'>${actifs().map(x=>`<label><input type='checkbox' class='kc' value='${x.id}'>${esc(x.nom)}</label>`).join('')}</div><div class='form'><button onclick='addCot()'>Créer la cotisation</button></div><p class='mu'>Cochez les membres concernés. La cotisation obligatoire concerne tous les membres.</p></section>`)+S.cots.map(c=>{const L=cm(c),n=L.filter(x=>paid(c,x.id,t)).length;return `<section class='card'><h2>${esc(c.nom)} · ${F(c.montant)}${c.oblig?' · obligatoire':''}</h2><p class='mu'>${n} sur ${L.length} membres ont payé pour ce tour.</p><div class='form np'><label>Bénéficiaire du tour<select ${has('cotisations')?'':'disabled'} onchange='setBen(${c.id},+this.value)'><option value='0' ${c.ben?'':'selected'}>À choisir</option>${actifs().map(x=>`<option value='${x.id}' ${x.id==c.ben?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label></div>${c.oblig&&has('cotisations')?`<div class='form np'><label>Montant obligatoire (FCFA)<input type='number' min='0' step='500' value='${c.montant}' onchange='setMt(${c.id},+this.value)'></label></div>`:''}${tbl(['Membre','Statut',''],L.map(x=>{const p=paid(c,x.id,t),q=S.pay.find(y=>y.c==c.id&&y.u==x.id&&y.t==t);return [esc(x.nom),p?`<span class='b ok'>Payée</span>`+(q&&q.par?` <span class='mu'>validée par ${nm(q.par)} le ${D(q.d)}</span>`:''):`<span class='b er'>À payer</span>`,t&&has('paiements')?`<button class='${p?'x':'g'}' onclick='togPay(${c.id},${x.id})'>${p?'Annuler':'Marquer payée'}</button>`+(p||!U(x.id).tel?'':` <a class='btn' target='_blank' rel='noopener' href='${wa(U(x.id).tel,'Bonjour '+x.nom.split(' ')[0]+', rappel : cotisation « '+c.nom+' » de '+F(c.montant)+' à régler avant le '+limite()+'.')}'>Rappel WhatsApp</a>`):'']}))}${t&&has('paiements')?`<div class='form np'><button class='${arm==c.id?'':'g'}' onclick='clot(${c.id})'>${arm==c.id?'Confirmer la clôture du tour':'Clôturer le tour'}</button></div><p class='mu'>La clôture sanctionne les membres qui n’ont pas payé et passe au bénéficiaire suivant. Déjà bénéficiaires : ${(c.rec||[]).map(i=>nm(i)).join(', ')||'personne'}.</p>`:''}${c.oblig||!has('cotisations')?'':`<div class='form np'><button class='x' onclick='delCot(${c.id})'>Supprimer cette cotisation</button></div>`}</section>`}).join('')};
+const FK=['cible','fdl','debut','seuil','alerte'];
+const wa=(tel,txt)=>{const d=(tel||'').replace(/\D/g,'');return 'https://wa.me/'+(d?(d.length<=9?'237':'')+d:'')+'?text='+encodeURIComponent(txt).replace(/'/g,'%27')};
+const releve=u=>{const f=fond(u.id),pr=S.prets.filter(p=>p.u==u.id),sa=S.sanc.filter(s=>s.u==u.id);return 'Relevé de '+u.nom+' — '+S.caisse+' ('+D(today())+')\nÉpargne : '+F(sum(S.dep.filter(d=>d.u==u.id)))+'\nFond de caisse : '+F(f.d)+' sur '+F(f.req)+'\nPrêts : '+(pr.length?pr.map(p=>F(p.m)+' jusqu’au '+D(p.b)+(p.ok?' (remboursé)':'')).join(' ; '):'aucun')+'\nSanctions : '+(sa.length?F(sum(sa))+' ('+sa.length+')':'aucune')};
+const PS=['p','r','a'];
+const alertesForm=()=>`<section class='card'><h2>Seuils</h2><div class='form'><label>Alerte de caisse basse (FCFA, 0 = aucune)<input type='number' min='0' step='1000' value='${S.alerte||0}' onchange='setF(4,+this.value)'></label><label>Double validation au-dessus de (FCFA, 0 = aucune)<input type='number' min='0' step='1000' value='${S.seuil||0}' onchange='setF(3,+this.value)'></label></div><p class='mu'>Au-dessus du seuil, un événement (avant l’approbation du président) et un prêt (avant d’être accordé) doivent d’abord être contre-signés par le commissaire.</p></section>`;
+const fondForm=()=>`<section class='card'><h2>Fond de caisse et année</h2><div class='form'><label>Fond de caisse par membre (FCFA)<input type='number' min='0' step='1000' value='${S.cible}' onchange='setF(0,+this.value)'></label><label>Date limite (facultative)<input type='date' value='${S.fdl||''}' onchange='setF(1,this.value)'></label><label>Début de la tontine<input type='date' value='${S.debut}' onchange='setF(2,this.value||S.debut)'></label></div><p class='mu'>Chaque membre doit avoir un fond de ${F(S.cible)}. Total attendu dans la caisse de la réunion : ${F(S.cible*actifs().length)}.</p></section>`;
+const stv=v=>v.s==='approuve'?`<span class="b ok">Approuvé</span>`:v.s==='refuse'?`<span class="b er">Refusé</span>`:`<span class="b">En attente</span>`;
+const JJ=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],RG=['premier','deuxième','troisième','quatrième','dernier'];
+const hh=h=>h.replace(':','h');
+function regle(){const r=S.reu;if(!r||!r.t)return null;const h=r.h?` à ${hh(r.h)}`:'';
+if(r.t==='h')return `Chaque ${JJ[r.j]}${h}`;
+if(r.t==='mj')return `Le ${r.dm===1?'1er':r.dm} de chaque mois${h}`+(r.dm>28?' (dernier jour du mois si le mois est plus court)':'');
+return `Le ${RG[r.rg]} ${JJ[r.j]} de chaque mois${h}`}
+function occ(y,m){const r=S.reu,dim=new Date(y,m+1,0).getDate();
+if(r.t==='mj')return new Date(y,m,Math.min(r.dm,dim));
+if(r.rg===4){const l=new Date(y,m,dim);return new Date(y,m,dim-((l.getDay()-r.j+7)%7))}
+const f=new Date(y,m,1);return new Date(y,m,1+((r.j-f.getDay()+7)%7)+7*r.rg)}
+function prochaine(){const r=S.reu;if(!r||!r.t)return null;const t=new Date();t.setHours(0,0,0,0);
+if(r.t==='h'){const d=new Date(t);d.setDate(d.getDate()+((r.j-d.getDay()+7)%7));return d}
+for(let i=0;i<14;i++){const d=occ(t.getFullYear(),t.getMonth()+i);if(d>=t)return d}return null}
+const reunion=()=>{const d=prochaine();return d?`<section class="card"><h2>Prochaine réunion</h2><p class="big">${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}${S.reu.h?' à '+hh(S.reu.h):''}</p><p class="mu">${regle()} · Date limite des cotisations</p></section>`:''};
+const reuForm=()=>{const r=S.reu||{},sel=(c)=>c?'selected':'';
+return `<section class="card"><h2>Jour de réunion</h2><div class="form"><label>Fréquence<select onchange="setReu('t',this.value)"><option value="" ${sel(!r.t)}>À définir</option><option value="h" ${sel(r.t==='h')}>Chaque semaine</option><option value="mj" ${sel(r.t==='mj')}>Un jour fixe du mois</option><option value="mr" ${sel(r.t==='mr')}>Un jour de la semaine, chaque mois</option></select></label>
+${r.t==='mj'?`<label>Jour du mois (1 à 31)<input type="number" min="1" max="31" value="${r.dm||1}" onchange="setReu('dm',+this.value)"></label>`:''}
+${r.t==='mr'?`<label>Rang<select onchange="setReu('rg',+this.value)">${RG.map((g,i)=>`<option value="${i}" ${sel(r.rg===i)}>${g}</option>`).join('')}</select></label>`:''}
+${r.t==='h'||r.t==='mr'?`<label>Jour<select onchange="setReu('j',+this.value)">${[1,2,3,4,5,6,0].map(j=>`<option value="${j}" ${sel(r.j===j)}>${JJ[j]}</option>`).join('')}</select></label>`:''}
+<label>Heure<input type="time" value="${r.h||''}" onchange="setReu('h',this.value)"></label></div><p class="mu">${regle()?'Réunion : '+regle():'Aucune règle définie.'}</p></section>`};
+const empty=t=>`<p class="mu">${t}</p>`;
+let tab='accueil';
+const TABS=[['accueil','Accueil',()=>1],['espace','Mon espace',()=>1],['macotis','Mes cotisations',()=>1],['cotis','Gérer les cotisations',()=>has('cotisations')||has('paiements')],['presence','Présence',()=>has('presence')],['cr','Comptes rendus',()=>1],['epargne','Épargne',()=>has('epargne')],['prets','Prêts',()=>has('prets')||has('controle')],['sanctions','Sanctions',()=>has('sanctions')],['caisses','Caisses',()=>1],['fonds','Fond de caisse',()=>has('epargne')],['evenements','Événements',()=>has('evenements')],['etats','États des membres',()=>pres(me())],['bilan','Bilan annuel',()=>pres(me())],['membres','Membres',()=>has('membres')],['config','Paramètres',()=>pres(me())],['compte','Réglages du compte',()=>1]];
+const V={
+espace:u=>{const mine=S.dep.filter(d=>d.u==u.id).reduce((a,d)=>a+d.m,0),pr=S.prets.filter(p=>p.u==u.id),sa=S.sanc.filter(s=>s.u==u.id),evs=S.ev.filter(v=>v.s==='approuve').sort((a,b)=>a.d<b.d?-1:1);
+return stats()+reunion()+cotCard(u.id)+fondCard(u.id)+`<section class="card"><h2>Mon épargne</h2><p class="big">${F(mine)}</p></section>
+<section class="card"><h2>Mes prêts</h2>${pr.length?tbl(['Montant','Début','Échéance','Intérêts','Total à rembourser','Statut'],pr.map(p=>[F(p.m),D(p.a),D(p.b),F(interet(p)),F(p.m+interet(p)),st(p)])):empty('Aucun prêt en cours.')}</section>
+<section class="card"><h2>Mes sanctions</h2>${sa.length?tbl(['Date','Motif','Montant'],sa.map(s=>[D(s.d),esc(s.l),F(s.m)])):empty('Aucune sanction. Merci de votre ponctualité.')}</section>
+<section class="card"><h2>Événements prévus</h2>${evs.length?tbl(['Événement','Date','Budget'],evs.map(v=>[esc(v.nom),D(v.d),F(v.b)])):empty('Aucun événement approuvé.')}</section>`},
+epargne:()=>`<section class="card"><h2>Enregistrer un dépôt</h2><div class="form"><label>Membre<select id="du">${mopts()}</select></label><label>Montant (FCFA)<input id="dm" type="number" min="0" step="500"></label><button onclick="addDep()">Enregistrer le dépôt</button></div>
+${S.dep.length?tbl(['Date','Membre','Montant'],S.dep.slice().reverse().map(d=>[D(d.d),nm(d.u),d.r?F(d.m)+' (remboursement au départ)':F(d.m)])):empty('Aucun dépôt.')}</section>`,
+prets:()=>`<section class="card"><h2>Prêts</h2><p class="mu">Disponible dans la caisse épargne : ${F(epDisp())}. Taux fixé par le président : ${S.taux} % par période de ${S.per||1} mois, ajouté à la somme à rendre après chaque période. En retard, le taux double à chaque période (${S.taux} %, puis ${S.taux*2} %, puis ${S.taux*4} %...).</p>
+${has('prets')?`<div class="form" oninput="prev()"><label>Emprunteur<select id="pu">${mopts()}</select></label><label>Montant (FCFA)<input id="pm" type="number" min="0" step="1000"></label><label>Début<input id="pa" type="date" value="${today()}"></label><label>Date limite<input id="pb" type="date"></label><button onclick="addPret()">Accorder le prêt</button></div><p id="pv" class="mu"></p>`:''}
+${(S.pp||[]).length?`<h2>En attente de contre-signature</h2>`+tbl(['Emprunteur','Montant','Début','Date limite',''],(S.pp||[]).map(p=>[nm(p.u),F(p.m),D(p.a),D(p.b),(has('controle')?`<button onclick="cosignPret(${p.id})">Contre-signer et accorder</button> `:'')+(has('prets')?`<button class="x" onclick="annulerPret(${p.id})">Annuler</button>`:'')])):''}
+${S.prets.length?tbl(['Emprunteur','Montant','Début','Date limite','Taux','Intérêts','Total','Statut',''],S.prets.map(p=>[nm(p.u),F(p.m),D(p.a),D(p.b),p.t+' % × '+nper(p)+(retard(p)?' + '+retard(p)+' en retard':''),F(interet(p)),F(p.m+interet(p)),st(p),p.ok||!has('prets')?'':`<button class="g" onclick="remb(${p.id})">Marquer remboursé</button>`])):empty('Aucun prêt.')}</section>`,
+sanctions:()=>`<section class="card"><h2>Signaler une sanction</h2>${S.causes.length?`<div class="form"><label>Membre<select id="su">${mopts()}</select></label><label>Motif<select id="sc">${S.causes.map(c=>`<option value="${c.id}">${esc(c.l)} — ${F(c.m)}</option>`).join('')}</select></label><label>Date<input id="sd" type="date" value="${today()}"></label><button onclick="addSanc()">Enregistrer la sanction</button></div><p class="mu">Le montant est appliqué automatiquement selon le motif choisi.</p>`:empty('Le président doit d’abord définir les motifs dans Paramètres.')}
+${S.sanc.length?tbl(['Date','Membre','Motif','Montant','Saisie par'],S.sanc.slice().reverse().map(s=>[D(s.d),nm(s.u),esc(s.l),F(s.m),nm(s.par)])):empty('Aucune sanction enregistrée.')}</section>`,
+accueil:u=>{const t=tour(),mine=S.cots.filter(c=>cm(c).some(x=>x.id==u.id)),imp=t?mine.filter(c=>!paid(c,u.id,t)):[],can=has('cotisations');
+return `${u.role==='bureau'&&S.alerte&&dispo()<S.alerte?`<section class="card" style="border-color:var(--er)"><h2>Caisse de la réunion basse</h2><p>Le fond disponible (${F(dispo())}) est sous le seuil d’alerte de ${F(S.alerte)}.</p></section>`:''}<section class="card hero"><h2>Bienvenue</h2><p class="big">${esc(u.nom)}</p><p class="mu">${esc(S.caisse)} · ${u.role==='bureau'?esc(u.poste):'Membre'}</p></section>
+<section class="card"><h2>Prochaine échéance</h2>${t?`<p class="big">${limite()}</p><p class="mu">${imp.length?imp.length+' cotisation(s) à payer : '+F(imp.reduce((a,c)=>a+c.montant,0)):'Toutes vos cotisations sont payées.'}</p>`:`<p class="mu">Le jour de réunion n’est pas encore défini.</p>`}</section>
+<div class="tiles"><button class="tile" ${can?'':'disabled'} onclick="go('cotis')"><b>Créer une cotisation</b><span>${can?'Nom, montant et membres concernés.':'Réservé au président et à la trésorière.'}</span></button>
+${has('paiements')?`<button class="tile" onclick="go('cotis')"><b>Valider les paiements</b><span>Marquer les cotisations reçues.</span></button>`:''}<button class="tile" onclick="go('macotis')"><b>Vérifier mes cotisations</b><span>${imp.length?imp.length+' à payer':'Tout est à jour'}</span></button>
+<button class="tile" onclick="go('compte')"><b>Réglages du compte</b><span>Nom, téléphone, e-mail, profession, code d’accès.</span></button>
+<button class="tile" onclick="go('espace')"><b>Mon espace</b><span>Épargne, fond de caisse, prêts, sanctions.</span></button><a class="tile" target="_blank" rel="noopener" href="${wa('',releve(u))}"><b>Partager mon relevé</b><span>Envoyer mon état sur WhatsApp.</span></a></div>`},
+macotis:u=>cotCard(u.id),
+compte:u=>{const c=cpt();return `${OTP&&OTP.purpose==='tel'?`<section class="card"><h2>Vérifier le nouveau numéro</h2><p class="mu">Un code a été envoyé par SMS au ${esc(loc(OTP.tel))}. Il sert uniquement à vérifier ce numéro.</p><div class="form"><label>Code reçu<input id="vc" inputmode="numeric" maxlength="6"></label><button onclick="verifier()">Valider le changement</button><button class="g" onclick="renvoyer()">Renvoyer le code</button><button class="g" onclick="OTP=null;render()">Annuler</button></div><p id="lerr" class="mu"></p></section>`:''}<section class="card"><h2>Réglages du compte</h2><div class="form"><label>Nom complet<input id="an" value="${esc(c.nom)}"></label><label>Téléphone<input id="at" type="tel" value="${esc(loc(c.tel))}"></label><label>E-mail<input id="ae" type="email" value="${esc(c.email)}"></label><label>Profession<input id="ap" value="${esc(c.metier)}"></label></div><p class="mu">Si vous changez de numéro, un code de vérification est envoyé au nouveau numéro avant d’appliquer le changement.</p><button onclick="saveCompte()">Enregistrer</button></section><section class="card"><h2>Changer le mot de passe</h2><div class="form"><label>Mot de passe actuel<input id="ao" type="password"></label><label>Nouveau mot de passe (8 caractères minimum)<input id="ac" type="password"></label><button onclick="saveMdp()">Modifier le mot de passe</button></div></section>`},
+presence:()=>{const t=tour(),P=(S.pres||{})[t]||{},fini=(S.pd||[]).includes(t);if(!t)return `<section class='card'><p class='mu'>Définissez d’abord le jour de réunion dans Paramètres.</p></section>`;const N={p:0,r:0,a:0};actifs().forEach(x=>{if(P[x.id])N[P[x.id]]++});
+return `<section class='card np'><h2>Feuille de présence</h2><p class='mu'>Réunion du ${D(t)}. Un retard ou une absence crée automatiquement la sanction correspondante.</p>${tbl(['Membre','Présence'],actifs().map(x=>[esc(x.nom),fini?(({p:'Présent',r:'En retard',a:'Absent'})[P[x.id]]||'Non pointé'):['Présent','En retard','Absent'].map((l,i)=>`<button class='${P[x.id]===PS[i]?'':'g'}' onclick='setPr(${x.id},${i})'>${l}</button>`).join(' ')]))}<p class='mu'>${N.p} présent(s) · ${N.r} en retard · ${N.a} absent(s)</p>${fini?`<p class='mu'>Présence appliquée.</p>`:`<div class='form'><button onclick='appliquer()'>Enregistrer et créer les sanctions</button></div>`}</section>`},
+cr:()=>`${has('cr')?`<section class='card np'><h2>Nouveau compte rendu</h2><div class='form'><label>Date<input id='cd' type='date' value='${today()}'></label></div><label>Décisions et points abordés<textarea id='ct'></textarea></label><div class='form'><button onclick='addCr()'>Publier</button></div></section>`:''}<section class='card'><h2>Comptes rendus</h2>${(S.cr||[]).length?(S.cr||[]).slice().reverse().map(r=>`<div class='pm'><div><b>Réunion du ${D(r.d)}</b> <span class='mu'>rédigé par ${nm(r.par)}</span><p>${esc(r.t).replace(/\n/g,'<br>')}</p></div></div>`).join(''):`<p class='mu'>Aucun compte rendu.</p>`}</section>`,
+cotis:()=>cotMng(),
+caisses:()=>{const L=[['Caisse de la réunion',dispo(),'Somme des fonds de caisse des membres'],['Caisse épargne',epDisp(),'Épargnes moins prêts en cours et prélèvements'],['Caisse sanctions',sanP(),'Sanctions perçues, réparties dans les fonds de caisse']].concat(S.caisses.map(c=>[c.nom,sum(S.mv.filter(m=>m.c==c.id)),'Caisse personnalisée'])),p=pres(me()),t=has('epargne')&&S.caisses.length;
+return `<div class='grid'>${L.map((c,i)=>`<div class='card${i?'':' hero'}'><span class='mu'>${esc(c[0])}</span><b>${F(c[1])}</b><span class='mu'>${c[2]}</span></div>`).join('')}</div>${has('epargne')&&S.sanc.length?sanSec():''}${p?`<section class='card'><h2>Créer une caisse</h2><div class='form'><label>Nom de la caisse<input id='cn'></label><button onclick='addCaisse()'>Créer la caisse</button></div></section>`:''}${t?`<section class='card'><h2>Mouvement sur une caisse</h2><div class='form'><label>Caisse<select id='mc'>${S.caisses.map(c=>`<option value='${c.id}'>${esc(c.nom)}</option>`).join('')}</select></label><label>Libellé<input id='ml'></label><label>Montant (FCFA)<input id='mm' type='number' min='0' step='500'></label><label>Sens<select id='ms'><option value='1'>Entrée</option><option value='-1'>Sortie</option></select></label><button onclick='addMv()'>Enregistrer</button></div>${S.mv.length?tbl(['Date','Caisse','Libellé','Montant'],S.mv.slice().reverse().map(m=>[D(m.d),esc((S.caisses.find(c=>c.id==m.c)||{nom:'?'}).nom),esc(m.l),F(m.m)])):''}</section>`:''}`},
+fonds:()=>`<section class='card'><h2>Fond de caisse</h2><p class='mu'>Objectif de ${F(S.cible)} par membre. Les événements approuvés (${F(evSum())}) sont retirés à parts égales et les intérêts des prêts remboursés (${F(intRem())}) et les sanctions perçues (${F(sanP())}) y sont ajoutés.${S.fdl?' Date limite : '+D(S.fdl)+'.':''}</p><div class='form'><label>Membre<select id='fu'>${mopts()}</select></label><label>Montant (FCFA)<input id='fm' type='number' min='0' step='500'></label><button onclick='addFd()'>Enregistrer le dépôt</button></div>${tbl(['Membre','Objectif','Fond actuel','Reste à déposer','Statut'],actifs().map(x=>{const f=fond(x.id);return [esc(x.nom),F(f.req),F(f.d),F(f.rest),fstat(f)]}))}</section>`,
+etats:()=>{const ms=actifs().concat(S.users.filter(x=>x.parti)),l=esel==='all'?ms:[U(esel)];return `<section class='card np'><h2>États des membres</h2><div class='form'><label>Membre<select onchange='esel=this.value;render()'><option value='all'>Tous les membres</option>${ms.map(x=>`<option value='${x.id}' ${esel==x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label><button onclick='window.print()'>Imprimer</button></div></section>${l.map(etat).join('')}`},
+bilan:()=>{const B=bornes();if(!B.length)return `<section class='card'><p class='mu'>La tontine n’a pas encore commencé.</p></section>`;const i=Math.min(eper,B.length-1),a=B[i][0],z=B[i][1],inn=d=>d>=a&&d<z,dp=S.dep.filter(d=>inn(d.d)),fd=S.fdep.filter(d=>inn(d.d)),ev=S.ev.filter(v=>v.s==='approuve'&&inn(v.d)),pr=S.prets.filter(p=>inn(p.a)),sa=S.sanc.filter(s=>inn(s.d));
+return `<section class='card np'><h2>Bilan annuel</h2><div class='form'><label>Année de la tontine<select onchange='eper=+this.value;render()'>${B.map((b,k)=>`<option value='${k}' ${k===i?'selected':''}>${D(b[0])} au ${D(b[1])}</option>`).join('')}</select></label><button onclick='window.print()'>Imprimer</button></div></section><section class='card etat'><h2>Bilan du ${D(a)} au ${D(z)}</h2>${z>today()?`<p class='mu'>Année en cours : chiffres provisoires.</p>`:''}${tbl(['Poste','Montant'],[['Épargne déposée',F(sum(dp))],['Fond de caisse déposé',F(sum(fd))],['Événements approuvés ('+ev.length+')',F(ev.reduce((x,v)=>x+v.b,0))],['Prêts accordés ('+pr.length+')',F(sum(pr))],['Intérêts prévus sur ces prêts',F(pr.reduce((x,p)=>x+interet(p),0))],['Sanctions',F(sum(sa))]])}${tbl(['Membre','Épargne','Fond de caisse','Sanctions'],S.users.map(x=>[esc(x.nom),F(sum(dp.filter(d=>d.u==x.id))),F(sum(fd.filter(d=>d.u==x.id))),F(sum(sa.filter(s=>s.u==x.id)))]))}</section>`},
+evenements:u=>{const p=pres(u),cr=has('evenements'),L=S.ev.slice().sort((a,b)=>a.d<b.d?-1:1),dp=dispo();
+return `<section class="card"><h2>${p?'Événements':'Proposer un événement'}</h2>
+${cr?`<div class="form"><label>Nom<input id="en"></label><label>Date<input id="ed" type="date"></label><label>Budget (FCFA)<input id="eb" type="number" min="0" step="1000"></label><button onclick="addEv()">Soumettre au président</button></div><p class="mu">L’événement reste en attente jusqu’à la décision du président.</p>`:''}<p class="mu">Fond de caisse disponible : ${F(dp)}</p>
+${L.length?tbl(['Événement','Date','Budget','Proposé par','Statut',''],L.map(v=>[esc(v.nom),D(v.d),F(v.b),nm(v.par),stv(v),p&&v.s==='attente'?`${apBtn(v,dp)} <button class="x" onclick="decide(${v.id},0)">Refuser</button>`:''])):empty('Aucun événement.')}</section>`},
+membres:()=>`<section class="card"><h2>Ajouter un membre</h2><div class="form"><label>Nom complet<input id="mn"></label><label>Téléphone<input id="mt" type="tel"></label><button onclick="addMem()">Ajouter</button></div>${tbl(['Nom','Statut',''],S.users.map(x=>[esc(x.nom),x.parti?`<span class="b er">Retiré</span>`:x.role==='bureau'?`<span class="b">${esc(x.poste)}</span>`:'Membre',pres(me())&&!pres(x)&&!x.parti?`<button class="x" onclick="retirer(${x.id})">Retirer</button>`:'']))}</section>`,
+config:()=>`${reuForm()}${fondForm()}${bureauForm()}${alertesForm()}<section class="card"><h2>Caisse d’épargne</h2><div class="form"><label>Taux d’intérêt par période (%)<input type="number" min="0" step="0.1" value="${S.taux}" onchange="setTaux(this.value)"></label><label>Période d’intérêt (mois)<input type="number" min="1" max="12" step="1" value="${S.per||1}" onchange="setPer(this.value)"></label></div><p class="mu">Les prêts déjà accordés gardent le taux de leur création.</p></section>
+<section class="card"><h2>Motifs de sanction</h2><div class="form"><label>Motif<input id="cl"></label><label>Montant (FCFA)<input id="cm" type="number" min="0" step="100"></label><button onclick="addCause()">Ajouter le motif</button></div>
+${S.causes.length?tbl(['Motif','Montant',''],S.causes.map(c=>[esc(c.l),F(c.m),`<button class="x" onclick="delCause(${c.id})">Supprimer</button>`])):empty('Aucun motif.')}</section>
+<section class="card"><h2>Accès des membres du bureau</h2><p class="mu">Choisissez le statut de chaque membre et ce qu’il peut faire. Le président peut toujours tout faire lui-même, pour que l’absence d’un membre du bureau ne bloque jamais la réunion.</p>
+${S.users.filter(x=>!pres(x)&&!x.parti).map(x=>`<div class="pm"><b>${esc(x.nom)}</b><select onchange="setRole(${x.id},this.value)"><option value="membre" ${x.role==='membre'?'selected':''}>Membre simple</option><option value="bureau" ${x.role==='bureau'?'selected':''}>Bureau</option></select>
+${x.role==='bureau'?`<input value="${esc(x.poste)}" aria-label="Poste" onchange="setPoste(${x.id},this.value)">${Object.entries(PERMS).map(([k,v])=>`<label><input type="checkbox" ${(x.perms||[]).includes(k)?'checked':''} onchange="tog(${x.id},'${k}')">${v}</label>`).join('')}`:''}</div>`).join('')}</section>`};
+let lmode='in',arm=0,OTP=null,lmsg='';
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const authView=()=>`<div class="login"><div class="lbox"><h1>Tontine</h1>${lmsg?`<p class="b ok">${esc(lmsg)}</p>`:''}<p class="mu">${{'in':'Connectez-vous à votre espace','up':'Créez votre compte','forgot':'Réinitialisez votre mot de passe'}[lmode]}</p>${lmode==='in'?`<label>Téléphone<input id="lt" type="tel" inputmode="tel" placeholder="6XXXXXXXX"></label><label>Mot de passe<input id="lc" type="password"></label><button onclick="login()">Se connecter</button><button class="g" onclick="lmode='forgot';lmsg='';render()">Mot de passe oublié ?</button>`:lmode==='up'?`<label>Nom complet<input id="sn"></label><label>Téléphone<input id="st" type="tel" inputmode="tel" placeholder="6XXXXXXXX"></label><label>Mot de passe (8 caractères minimum)<input id="sc" type="password"></label><label>Confirmer le mot de passe<input id="sc2" type="password"></label><button onclick="signup()">Recevoir le code de vérification</button>`:`<label>Téléphone du compte<input id="lt" type="tel" inputmode="tel" placeholder="6XXXXXXXX"></label><button onclick="forgot()">Recevoir le code de vérification</button>`}<p id="lerr" class="mu"></p><button class="g" onclick="lmode=lmode==='in'?'up':'in';lmsg='';render()">${lmode==='in'?'Pas encore de compte ? Créer un compte':'Retour à la connexion'}</button></div></div>`;
+const otpView=()=>`<div class="login"><div class="lbox"><h1>Vérification</h1>${OTP.ok?`<p class="mu">Choisissez votre nouveau mot de passe.</p><label>Nouveau mot de passe (8 caractères minimum)<input id="n1" type="password"></label><label>Confirmer<input id="n2" type="password"></label><button onclick="resetMdp()">Enregistrer</button>`:`<p class="mu">Un code à 6 chiffres a été envoyé par SMS au ${esc(loc(OTP.tel))}. Il sert uniquement à vérifier ce numéro.</p><p class="mu">Numéro de test : saisissez le code que l’organisateur vous a donné.</p><label>Code reçu<input id="vc" inputmode="numeric" maxlength="6"></label><button onclick="verifier()">Vérifier</button><button class="g" onclick="renvoyer()">Renvoyer le code</button>`}<p id="lerr" class="mu"></p><button class="g" onclick="OTP=null;render()">Annuler</button></div></div>`;
+const tontinesView=()=>{const c=cpt(),L=mesT();return `<div class="login"><div class="lbox"><h1>Bonjour ${esc((c.nom||'').split(' ')[0])}</h1><p class="mu">Vos tontines</p>${L.length?L.map(k=>{const m=memb0(DB.t[k],c);return `<button class="tile" onclick="enter('${k}')"><b>${esc(DB.t[k].caisse)}</b><span>${m.role==='bureau'?esc(m.poste):'Membre'}</span></button>`}).join(''):`<p class="mu">Aucune tontine pour le moment. Si le bureau d’une tontine vous a ajouté avec votre numéro, elle apparaîtra ici.</p>`}<label>Créer ma propre tontine<input id="tn" placeholder="Nom de la tontine"></label><button onclick="creerT()">Créer la tontine</button><p id="lerr" class="mu"></p><button class="g" onclick="refresh(true)">Actualiser</button><button class="g" onclick="logout()">Déconnexion</button></div></div>`};
+function render(){if(BOOT){$('#app').innerHTML='<div class="login"><div class="lbox"><p class="mu">Chargement…</p></div></div>';return}if(OTP&&OTP.purpose!=='tel'){$('#app').innerHTML=otpView();return}if(!DB.ses||!cpt()){$('#app').innerHTML=authView();return}if(!DB.ses.t||!DB.t[DB.ses.t]){$('#app').innerHTML=tontinesView();return}S=DB.t[DB.ses.t];const u=me();if(!u||u.parti){DB.ses.t=null;render();return}const tabs=TABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===tab))tab='accueil';
+$('#app').innerHTML=`<header><div><h1>${esc(S.caisse)}</h1><p class="mu">Prototype · les données restent dans ce navigateur</p></div>
+<div class="who"><span>${esc(u.nom)} · ${u.role==='bureau'?esc(u.poste):'Membre'}</span><button class="g" onclick="refresh(true)">Actualiser</button><button class="g" onclick="mesTontines()">Mes tontines</button><button class="g" onclick="logout()">Déconnexion</button></div></header>
+<nav>${tabs.map(t=>`<button class="${t[0]===tab?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}${t[0]==='evenements'&&pres(u)&&S.ev.some(v=>v.s==='attente')?` (${S.ev.filter(v=>v.s==='attente').length})`:''}</button>`).join('')}</nav><main>${V[tab](u)}</main><div id="toast" role="status"></div>`}
+function toast(m){const t=$('#toast');t.textContent=m;setTimeout(()=>t.textContent='',2500)}
+function done(m){save();render();toast(m)}
+function prev(){const m=+$('#pm').value,a=$('#pa').value,b=$('#pb').value,i=m*S.taux/100*Math.max(1,Math.ceil(days(a,b)/(30*(S.per||1))));$('#pv').textContent=m>0&&b>a?`Intérêts : ${F(i)} · Total à rembourser : ${F(m+i)}`:''}
+function addDep(){const m=+$('#dm').value;if(!(m>0))return toast('Saisissez un montant.');S.dep.push({u:+$('#du').value,m,d:today()});done('Dépôt enregistré.')}
+function cosignPret(id){if(!has('controle'))return;const L=(S.pp||[]).find(p=>p.id==id);if(!L)return;if(L.m>epDisp()){toast('La caisse épargne ne couvre que '+F(epDisp())+'.');return}S.pp=S.pp.filter(p=>p.id!=id);S.prets.push(L);done('Prêt contre-signé et accordé.')}
+function annulerPret(id){if(!has('prets'))return;S.pp=(S.pp||[]).filter(p=>p.id!=id);done('Demande de prêt annulée.')}
+function addPret(){if(!has('prets'))return;const m=+$('#pm').value,a=$('#pa').value,b=$('#pb').value;if(!(m>0)||!a||!b||b<=a)return toast('Vérifiez le montant et les dates.');if(m>epDisp())return toast('La caisse épargne ne couvre que '+F(epDisp())+'.');const L={id:++S.n,u:+$('#pu').value,m,a,b,t:S.taux,pm:S.per||1,ok:false};if(S.seuil&&m>S.seuil){S.pp=S.pp||[];S.pp.push(L);done('Prêt important : en attente de la contre-signature du commissaire.');return}S.prets.push(L);done('Prêt accordé.')}
+function remb(id){const p=S.prets.find(x=>x.id==id);p.ok=true;p.rd=today();done('Prêt marqué remboursé.')}
+function addSanc(){const c=S.causes.find(x=>x.id==+$('#sc').value);if(!c)return;S.sanc.push({id:++S.n,u:+$('#su').value,l:c.l,m:c.m,d:$('#sd').value||today(),par:S.me});done('Sanction enregistrée.')}
+function addCause(){const l=$('#cl').value.trim(),m=+$('#cm').value;if(!l||!(m>0))return toast('Saisissez un motif et un montant.');S.causes.push({id:++S.n,l,m});done('Motif ajouté.')}
+function delCause(id){S.causes=S.causes.filter(c=>c.id!=id);done('Motif supprimé.')}
+function addEv(){const nom=$('#en').value.trim(),d=$('#ed').value,b=+$('#eb').value;if(!nom||!d||!(b>0))return toast('Saisissez le nom, la date et le budget.');S.ev.push({id:++S.n,nom,d,b,s:'attente',par:S.me});done('Événement soumis à l’approbation du président.')}
+function decide(id,ok,ep){if(!pres(me()))return;const v=S.ev.find(x=>x.id==id);v.s=ok?'approuve':'refuse';if(ok&&ep>0)v.ep=ep;done(ok?ep>0?'Événement approuvé : '+F(ep)+' prélevés sur la caisse épargne.':'Événement approuvé : le budget est déduit du fond de caisse, chaque membre doit renflouer sa part.':'Événement refusé.')}
+function retirer(id){if(!pres(me()))return;const u=U(id);if(!u||pres(u))return;
+if(S.prets.some(p=>p.u==id&&!p.ok))return toast('Ce membre a un prêt non remboursé.');
+const s=sum(S.dep.filter(d=>d.u==id)),f=fond(id);
+if(f.d<-0.5)return toast('Ce membre doit encore '+F(-f.d)+' au fond de caisse.');
+if(s>epDisp())return toast('La caisse épargne ne peut pas rembourser '+F(s)+'.');
+if(f.d>dispo())return toast('Le fond de caisse ne peut pas rembourser '+F(f.d)+'.');
+const n=actifs().length||1;S.gone=S.gone||{e:0,i:0,s:0};
+S.gone.e+=(evSum()-S.gone.e)/n;S.gone.i+=(intRem()-S.gone.i)/n;S.gone.s+=(sanP()-S.gone.s)/n;
+if(s>0)S.dep.push({u:id,m:-s,d:today(),r:1});if(f.d>0)S.fdep.push({u:id,m:-f.d,d:today(),r:1});
+u.parti=true;u.role='membre';delete u.perms;
+done('Membre retiré. Son épargne et son fond de caisse lui sont remboursés.')}
+function setReu(k,v){if(k==='t'){const o=S.reu||{};S.reu=v?{t:v,j:o.j!=null?o.j:5,dm:1,rg:0,h:o.h||''}:null}else{S.reu=S.reu||{};S.reu[k]=k==='dm'?Math.min(31,Math.max(1,v||1)):v}done('Jour de réunion enregistré.')}
+function addFd(){const m=+$('#fm').value;if(!(m>0))return toast('Saisissez un montant.');S.fdep.push({u:+$('#fu').value,m,d:today()});done('Dépôt au fond de caisse enregistré.')}
+function setF(i,v){S[FK[i]]=v;done('Enregistré.')}
+function addCaisse(){const n=$('#cn').value.trim();if(!n)return toast('Saisissez un nom.');S.caisses.push({id:++S.n,nom:n});done('Caisse créée.')}
+function addMv(){const m=+$('#mm').value,l=$('#ml').value.trim();if(!(m>0)||!l)return toast('Saisissez un libellé et un montant.');S.mv.push({id:++S.n,c:+$('#mc').value,l,m:m*+$('#ms').value,d:today()});done('Mouvement enregistré.')}
+function passerPres(){const n=U(+$('#np').value),o=me();if(!n||!pres(o))return;o.poste='Ancien président';o.role='membre';delete o.perms;n.role='bureau';n.poste='Président';n.perms=[];done('La présidence est transmise à '+n.nom+'.')}
+function archiver(){if(!pres(me()))return;S.hist.push({d:today(),b:actifs().filter(x=>x.role==='bureau').map(x=>({nom:x.nom,poste:x.poste}))});actifs().forEach(x=>{if(x.role==='bureau'&&!pres(x)){x.role='membre';delete x.perms}});done('Bureau archivé. Nommez le nouveau bureau dans Accès des membres du bureau.')}
+function payer(id){if(!has('epargne'))return;S.sanc.find(s=>s.id==id).p=true;done('Sanction perçue : le montant est réparti dans les fonds de caisse.')}
+function addCot(){const n=$('#kn').value.trim(),m=+$('#km').value,ids=[...document.querySelectorAll('.kc:checked')].map(x=>+x.value);if(!has('cotisations'))return;if(!n||!(m>0)||!ids.length)return toast('Saisissez un nom, un montant et au moins un membre.');S.cots.push({id:++S.n,nom:n,montant:m,oblig:false,m:ids,ben:+$('#kb').value});done('Cotisation créée.')}
+function setBen(id,v){if(!has('cotisations'))return;S.cots.find(c=>c.id==id).ben=v||0;done('Bénéficiaire enregistré.')}
+function delCot(id){const c=S.cots.find(x=>x.id==id);if(!c||c.oblig||!has('cotisations'))return;S.cots=S.cots.filter(x=>x.id!=id);S.pay=S.pay.filter(p=>p.c!=id);done('Cotisation supprimée.')}
+function togPay(c,u){const t=tour();if(!t||!has('paiements'))return;const i=S.pay.findIndex(p=>p.c==c&&p.u==u&&p.t==t);if(i>=0)S.pay.splice(i,1);else S.pay.push({c,u,t,d:today(),par:S.me});done('Enregistré.')}
+function setMt(id,v){if(!has('cotisations')||!(v>0))return;S.cots.find(c=>c.id==id).montant=v;done('Montant enregistré.')}
+function setPer(v){S.per=Math.min(12,Math.max(1,Math.round(+v||1)));done('Période enregistrée.')}
+function go(t){tab=t;render()}
+function setPr(id,i){const t=tour();if(!has('presence')||!t||(S.pd||[]).includes(t))return;S.pres=S.pres||{};(S.pres[t]=S.pres[t]||{})[id]=PS[i];done('Enregistré.')}
+function appliquer(){if(!has('presence'))return;const t=tour();if(!t||(S.pd||[]).includes(t))return;const P=(S.pres||{})[t]||{},mr=S.causes.find(x=>/retard/i.test(x.l)&&!/cotisation/i.test(x.l)),ma=S.causes.find(x=>/absence/i.test(x.l));let n=0,m=0;actifs().forEach(x=>{const e=P[x.id];if(e!=='r'&&e!=='a')return;const c=e==='r'?mr:ma;if(!c){m++;return}S.sanc.push({id:++S.n,u:x.id,l:c.l,m:c.m,d:today(),par:S.me});n++});S.pd=(S.pd||[]).concat(t);done(n+' sanction(s) créée(s)'+(m?' ; '+m+' sans motif correspondant dans Paramètres':'')+'.')}
+function addCr(){if(!has('cr'))return;const t=$('#ct').value.trim();if(!t)return toast('Écrivez le compte rendu.');S.cr=S.cr||[];S.cr.push({id:++S.n,d:$('#cd').value||today(),t,par:S.me});done('Compte rendu publié.')}
+function cosign(id){if(!has('controle'))return;S.ev.find(v=>v.id==id).cs=S.me;done('Contre-signé.')}
+function rot(c){const M=cm(c).map(x=>x.id);let r=(c.rec||[]).filter(i=>M.includes(i));if(c.ben&&!r.includes(c.ben))r.push(c.ben);let n=M.find(i=>!r.includes(i));if(n==null){r=[];n=M[0]}c.rec=r;c.ben=n||0}
+function clot(id){if(!has('paiements'))return;const t=tour(),c=S.cots.find(x=>x.id==id);if(!t||!c)return;if(arm!==id){arm=id;render();toast('Cliquez encore pour confirmer.');return}arm=0;S.cl=S.cl||[];const key=t+'|'+id;if(S.cl.includes(key)){done('Ce tour est déjà clôturé.');return}const cz=S.causes.find(x=>/cotisation/i.test(x.l)),imp=cm(c).filter(x=>!paid(c,x.id,t));if(imp.length&&!cz){toast('Créez d’abord un motif de sanction « cotisation… » dans Paramètres.');return}imp.forEach(x=>S.sanc.push({id:++S.n,u:x.id,l:cz.l,m:cz.m,d:today(),par:S.me}));S.cl.push(key);rot(c);done(imp.length+' sanction(s) créée(s). Bénéficiaire suivant : '+(c.ben?U(c.ben).nom:'à définir')+'.')}
+const memb0=(T,c)=>T.users.find(x=>!x.parti&&(x.uid?x.uid===c.uid:x.tel===c.tel));
+const mesT=()=>{const c=cpt();return c?Object.keys(DB.t).filter(k=>memb0(DB.t[k],c)):[]};
+async function loadAll(){const rows=await call('/rest/v1/tontines_state?select=id,nom,data,version&order=maj.desc');DB.t={};rows.forEach(r=>{r.data._id=r.id;VER[r.id]=r.version;DB.t[r.id]=r.data})}
+async function afterLogin(){const c=cpt();DB.ses={tel:c.tel,t:null};await loadAll();const L=mesT();if(L.length===1)enter(L[0]);else render()}
+function enter(k){const T=DB.t[k],c=cpt(),m=T&&memb0(T,c);if(!m)return;S=T;S.me=m.id;DB.ses.t=k;tab='accueil';if(!m.uid){m.uid=c.uid;save()}render()}
+async function conflit(){await refresh(true);toast('Un autre membre a modifié la tontine : données actualisées, refaites votre action.')}
+async function refresh(force){if(!AUTH||!DB.ses||saving)return;const ae=document.activeElement;if(!force&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName||''))return;try{if(!DB.ses.t){if(force){await loadAll();render()}return}const id=DB.ses.t,r=await call('/rest/v1/tontines_state?select=id,data,version&id=eq.'+id);if(!r.length){DB.ses.t=null;render();return}if(r[0].version!==VER[id]){const T=r[0].data;T._id=id;VER[id]=r[0].version;DB.t[id]=T;const m=memb0(T,cpt());if(!m){DB.ses.t=null;render();return}S=T;S.me=m.id;render()}else if(force)toast('Déjà à jour.')}catch(e){if(force)toast(e.msg||'Erreur')}}
+async function login(){const e=$('#lerr'),t=norm($('#lt').value),p=$('#lc').value;if(t.length<11||!p){e.textContent='Saisissez votre téléphone et votre mot de passe.';return}try{setAuth(await call('/auth/v1/token?grant_type=password','POST',{phone:'+'+t,password:p}));lmsg='';await afterLogin()}catch(x){e.textContent=x.status===400?'Téléphone ou mot de passe incorrect.':x.msg}}
+async function signup(){const n=$('#sn').value.trim(),t=norm($('#st').value),c=$('#sc').value,e=$('#lerr');if(!n||t.length<11){e.textContent='Saisissez votre nom et un numéro valide.';return}if(c.length<8){e.textContent='Le mot de passe doit avoir au moins 8 caractères.';return}if(c!==$('#sc2').value){e.textContent='Les deux mots de passe sont différents.';return}try{await call('/auth/v1/signup','POST',{phone:'+'+t,password:c,data:{nom:n}});envoyer('signup',t,{nom:n})}catch(x){e.textContent=x.status===422?'Un compte existe déjà avec ce numéro.':x.msg}}
+function envoyer(p,t,d){OTP={purpose:p,tel:t,data:d,ok:false};render()}
+async function renvoyer(){const e=$('#lerr');try{if(OTP.purpose==='signup')await call('/auth/v1/resend','POST',{type:'sms',phone:'+'+OTP.tel});else if(OTP.purpose==='reset')await call('/auth/v1/otp','POST',{phone:'+'+OTP.tel,create_user:false});else await call('/auth/v1/user','PUT',{phone:'+'+OTP.tel});if(e)e.textContent='Code renvoyé.'}catch(x){if(e)e.textContent=x.msg}}
+async function forgot(){const t=norm($('#lt').value),e=$('#lerr');if(t.length<11){e.textContent='Saisissez un numéro valide.';return}try{await call('/auth/v1/otp','POST',{phone:'+'+t,create_user:false});envoyer('reset',t,{})}catch(x){e.textContent=x.status===0?x.msg:'Aucun compte avec ce numéro.'}}
+async function verifier(){if(!OTP)return;const e=$('#lerr'),v=$('#vc').value.trim();if(!/^\d{6}$/.test(v)){e.textContent='Saisissez les 6 chiffres du code.';return}
+try{if(OTP.purpose==='tel'){await call('/auth/v1/verify','POST',{type:'phone_change',phone:'+'+OTP.tel,token:v});const t=OTP.tel,d=OTP.data;OTP=null;AUTH.user=await call('/auth/v1/user');keep();await majProfil(t,d)}
+else{setAuth(await call('/auth/v1/verify','POST',{type:'sms',phone:'+'+OTP.tel,token:v}));if(OTP.purpose==='reset'){OTP.ok=true;render()}else{OTP=null;lmode='in';await afterLogin()}}}catch(x){e.textContent=x.status===0?x.msg:'Code incorrect ou expiré.'}}
+async function resetMdp(){const a=$('#n1').value,b=$('#n2').value,e=$('#lerr');if(a.length<8){e.textContent='Au moins 8 caractères.';return}if(a!==b){e.textContent='Les deux mots de passe sont différents.';return}try{await call('/auth/v1/user','PUT',{password:a});OTP=null;lmsg='Mot de passe modifié.';await afterLogin()}catch(x){e.textContent=x.msg}}
+async function majProfil(t,d){const old=DB.ses.tel,uid=cpt().uid;try{await call('/auth/v1/user','PUT',{data:{nom:d.nom,email:d.email,metier:d.metier}});AUTH.user=await call('/auth/v1/user');keep();const keepS=S;for(const k of Object.keys(DB.t)){const T=DB.t[k];let ch=false;T.users.forEach(x=>{if(!x.parti&&(x.uid===uid||x.tel===old)){x.tel=t;x.nom=d.nom;x.uid=uid;ch=true}});if(ch){S=T;await pushS()}}S=keepS;DB.ses.tel=cpt().tel;done('Compte mis à jour.')}catch(x){toast(x.msg)}}
+async function saveCompte(){const c=cpt(),n=$('#an').value.trim(),t=norm($('#at').value),d={nom:n,email:$('#ae').value.trim(),metier:$('#ap').value.trim()};if(!n||t.length<11)return toast('Le nom et un numéro valide sont obligatoires.');if(t!==c.tel){try{await call('/auth/v1/user','PUT',{phone:'+'+t});envoyer('tel',t,d)}catch(x){toast(x.msg)}return}await majProfil(c.tel,d)}
+async function saveMdp(){const c=cpt(),o=$('#ao').value,n=$('#ac').value;if(n.length<8)return toast('Au moins 8 caractères.');try{await call('/auth/v1/token?grant_type=password','POST',{phone:'+'+c.tel,password:o})}catch(x){return toast(x.status===400?'Mot de passe actuel incorrect.':x.msg)}try{await call('/auth/v1/user','PUT',{password:n});done('Mot de passe modifié.')}catch(x){toast(x.msg)}}
+async function logout(){try{if(AUTH)await call('/auth/v1/logout','POST')}catch(e){}AUTH=null;keep();DB={t:{},ses:null};S={users:[]};OTP=null;tab='accueil';render()}
+async function mesTontines(){DB.ses.t=null;try{await loadAll()}catch(e){}render()}
+async function creerT(){const n=$('#tn').value.trim(),c=cpt();if(!n){$('#lerr').textContent='Donnez un nom à la tontine.';return}const T={taux:0,caisse:n,me:1,n:20,users:[{id:1,nom:c.nom,tel:c.tel,uid:c.uid,role:'bureau',poste:'Président',perms:[]}],dep:[],prets:[],pp:[],causes:[],sanc:[],ev:[],reu:null,cible:0,fdl:'',debut:today(),hist:[],cots:[{id:2,nom:'Cotisation obligatoire',montant:0,oblig:true,m:[]}],pay:[],caisses:[],mv:[],fdep:[],gone:{e:0,i:0,s:0},pres:{},pd:[],cl:[],cr:[],seuil:0,alerte:0,per:1};try{const r=await call('/rest/v1/tontines_state','POST',{nom:n,data:T},{Prefer:'return=representation'});T._id=r[0].id;VER[T._id]=r[0].version;DB.t[T._id]=T;enter(T._id)}catch(x){$('#lerr').textContent=x.msg}}
+function addMem(){const n=$('#mn').value.trim(),t=norm($('#mt').value);if(!n||t.length<11)return toast('Saisissez le nom et un numéro valide.');if(S.users.some(x=>!x.parti&&x.tel===t))return toast('Ce numéro est déjà dans la tontine.');S.users.push({id:++S.n,nom:n,tel:t,role:'membre'});done('Membre ajouté. Il retrouve la tontine en se connectant avec ce numéro.')}
+setInterval(()=>refresh(false),20000);
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false)});
+function setTaux(v){S.taux=Math.max(0,+v||0);save();toast('Taux enregistré.')}
+function setRole(id,v){const u=U(id);u.role=v;if(v==='bureau'){u.poste=u.poste||'Membre du bureau';u.perms=u.perms||[]}done('Statut mis à jour.')}
+function setPoste(id,v){U(id).poste=v.trim()||'Membre du bureau';save();toast('Poste enregistré.')}
+function tog(id,p){const u=U(id);u.perms=u.perms||[];u.perms=u.perms.includes(p)?u.perms.filter(x=>x!==p):[...u.perms,p];save();toast('Accès mis à jour.')}
+render();
+(async()=>{try{const raw=localStorage.getItem('tontine-auth');if(raw)AUTH=JSON.parse(raw)}catch(e){}
+if(AUTH){try{AUTH.user=await call('/auth/v1/user');keep();await afterLogin()}catch(e){AUTH=null;keep()}}BOOT=false;render()})();
+</script></body></html>
